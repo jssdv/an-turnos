@@ -30,6 +30,27 @@ Cada número es el puesto: **1** Lavado, **2** Autoclave, **3** Sterrad/Óxido (
 
 El turno largo del catálogo (`C`) se escribe con sus dos mitades (`M<p>/T<p>`), de modo que siempre quede claro dónde está la persona en la mañana y dónde en la tarde. Las combinaciones con `/` se cuentan en los contadores como dos mitades: un `M1/T2` cubre puesto 1 en la mañana y puesto 2 en la tarde.
 
+## Códigos manuales fuera de patrón
+
+Además de los turnos, una celda admite estos códigos escritos a mano. **No los asigna el patrón, no cubren ningún puesto y no los usa el solver**; se usan normalmente en lugar de un turno o en una celda libre:
+
+| Código | Nombre | Efecto en el control |
+|---|---|---|
+| `VAC` | Vacaciones | Día de novedad: descuenta 6 h de la jornada esperada |
+| `CAL` | Calamidad | Día de novedad: descuenta 6 h de la jornada esperada |
+| `AUS` | Ausencia | Día de novedad: descuenta 6 h de la jornada esperada |
+| `SUS` | Suspensión | Día de novedad: descuenta 6 h de la jornada esperada |
+| `PT-6` | Pago de turno de 6 h | 6 h pagadas por banco; resta del saldo a favor del colaborador. No es hora trabajada ni cubre servicio |
+| `PT-12` | Pago de turno de 12 h | 12 h pagadas por banco; resta del saldo a favor del colaborador |
+
+Los códigos son de día completo. `PT-6` y `PT-12` son **pago de banco**, no el turno `PT-6` de 07–13 del catálogo antiguo; ese turno no se usa en los patrones.
+
+Contadores asociados (tabla 5 del libro):
+- Días por cada código y total de días de novedad; `Horas de novedad = 6 × días`.
+- `Horas pagadas por banco = 6 × PT-6 + 12 × PT-12`.
+- **Saldo a favor del colaborador**: se escribe a mano el saldo inicial en la columna amarilla de la tabla 5 (positivo = horas que la clínica le debe). El saldo final es `inicial − horas pagadas`; si queda negativo, la columna «Alerta saldo» lo marca. El libro no trae el saldo histórico de la app: hay que ingresarlo por persona.
+- La jornada esperada de cada persona en la tabla 4 pasa a ser `42 × semanas − 6 × días de novedad`; la columna «Diferencia» muestra trabajadas − esperadas. `Dom/fest. trabajados` solo cuenta turnos reales, no códigos manuales.
+
 ## Cómo se obtuvieron los dos patrones
 
 Se exploraron tres caminos antes de elegir este:
@@ -49,7 +70,7 @@ Para que el ciclo pueda repetirse sin choques, se comprobó **dos vueltas seguid
 
 «Calendario base» = sin festivos entre semana; con festivos la necesidad de Ropa deseable baja porque esos días son DF.
 
-No se usa `PT-6` en los patrones para que todas las asignaciones queden en mitades M/T exactas. La plantilla no admite cargar turnos nuevos a mano sin editar la hoja `Datos`, pero sí permite cambiar etiquetas existentes.
+No se usa `PT-6` en los patrones para que todas las asignaciones queden en mitades M/T exactas. Los códigos manuales no alteran el patrón; para añadir un turno nuevo que sí cubra servicio sigue haciendo falta tocar el catálogo, la cobertura y volver a sintetizar.
 
 ## El libro
 
@@ -60,16 +81,18 @@ No se usa `PT-6` en los patrones para que todas las asignaciones queden en mitad
 - **Esquema**: 13 filas con nombres del backup y columnas por día; cada celda con etiqueta turno+puesto. Lista de validación por fila (la persona restringida solo ve sus combinaciones permitidas).
 - **Contadores debajo** (con fórmulas que responden a ediciones manuales):
   1. Cobertura obligatoria por día, puesto y franja: faltan horas de Lavado, Autoclave, Sterrad y Cuarto estéril; Ropa deseable se muestra aparte. El cálculo por mitades equivale a la comprobación por tramos de 30 min porque los turnos permitidos caen exactos en M (06–12), T (12–18) y NC (18–06).
-  2. Contadores de turnos por día: cuántos M, T, largos `M/T`, NC y libres.
+  2. Contadores por día: cuántos M, T, largos `M/T`, NC, libres, días de novedad y días de pago de banco.
   3. Resumen semanal: requeridas, cubiertas, faltantes y Ropa.
-  4. Resumen por persona: horas por semana, máximo, noches, domingos/festivos trabajados, libres, días con puesto 5 y alerta si supera 42 h.
-  5. Conteo de las 41 combinaciones válidas turno+puesto (comprueba que `veces` totaliza 13 personas × días).
+  4. Resumen por persona: horas por semana, total, máximo, noches, domingos/festivos trabajados, libres, días con puesto 5, alerta de 42 h, horas esperadas (42×semanas − 6×días de novedad) y diferencia trabajadas − esperadas.
+  5. Novedades, pagos de banco y saldo a favor: conteo de VAC/CAL/AUS/SUS/PT-6/PT-12, horas de novedad, horas pagadas, saldo inicial editable, saldo final y alerta de saldo.
+  6. Conteo de las 41 combinaciones válidas turno+puesto (sin códigos manuales; los códigos manuales van en la tabla 5).
 - Hoja oculta `Datos`: personal, turnos, puestos, etiquetas válidas, festivos de Colombia (2024–2037, con `dominio.festivos()`) y listas filtradas para validaciones.
 - Sin macros ni enlaces externos. Se comprobó con Excel: recalcula sin celdas de error, cambiar la fecha a otro lunes actualiza fechas/festivos/tipos, un lunes festivo se marca DF y reemplazar un turno obligatorio por `L` hace aparecer `FALTA` en la tabla del puesto correspondiente.
 
 ### Límites
 
-- El ciclo base supone **personal completo**. Vacaciones o incapacidades se anotan poniendo `L` en la celda (o cambiando la etiqueta); si el cambio deja un puesto sin cubrir, el contador lo marcará como FALTA. No reemplaza automáticamente a la persona ausente.
+- El ciclo base supone **personal completo**. Vacaciones, calamidades, ausencias o suspensiones se anotan con sus códigos `VAC`/`CAL`/`AUS`/`SUS` en la celda; si el cambio deja un puesto sin cubrir, la cobertura lo marcará como FALTA. No reemplaza automáticamente a la persona ausente.
+- El saldo a favor inicial no viene de la base: es un dato de entrada amarillo en la tabla 5. Los pagos PT-6/PT-12 solo restan de ese saldo en este libro; no escriben en el banco de horas de la app.
 - La asignación es a nivel de turno y puesto; la subasignación horaria dentro de un mismo puesto (pausas, relevos) no se modela aquí.
 - El patrón es específico para esta configuración (13 personas, demanda y restricciones del backup del 27/11/2026). Si cambia el personal o la demanda, hay que volver a sintetizar y actualizar el JSON.
 
@@ -83,6 +106,6 @@ Por defecto lee `..\db backup` (solo lectura) y escribe en `salidas\Esquema_turn
 
 ## Pruebas
 
-- `tests/turnos/test_ciclos.py`: interpretación de etiquetas, cobertura y reglas de los dos patrones, permisos, detección de huecos y descanso roto.
-- `tests/turnos/test_plantilla_ciclos.py`: estructura del libro, fórmulas clave, validaciones, personal y conteo de combinaciones.
+- `tests/turnos/test_ciclos.py`: interpretación de etiquetas, catálogo de códigos manuales, cobertura y reglas de los dos patrones, permisos, detección de huecos y descanso roto.
+- `tests/turnos/test_plantilla_ciclos.py`: estructura del libro, fórmulas clave, validaciones, personal, códigos manuales y conteo de combinaciones.
 - La verificación de recálculo en Excel (COM) es local, no de CI (CI corre en Linux sin Excel).

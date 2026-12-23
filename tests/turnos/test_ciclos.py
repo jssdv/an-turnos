@@ -62,6 +62,17 @@ def test_etiqueta_invalida():
         raise AssertionError("C1 no es una etiqueta válida en la plantilla")
 
 
+def test_codigos_manuales_fuera_de_patron():
+    assert ciclos.codigos_manuales() == ["VAC", "CAL", "AUS", "SUS", "PT-6", "PT-12"]
+    for cod in ("VAC", "CAL", "AUS", "SUS"):
+        cm = ciclos.CODIGOS_MANUALES[cod]
+        assert cm.grupo == "novedad" and cm.horas == 6
+    assert ciclos.CODIGOS_MANUALES["PT-6"].horas == 6
+    assert ciclos.CODIGOS_MANUALES["PT-12"].horas == 12
+    assert all(cod not in ciclos.etiquetas_validas() for cod in ciclos.codigos_manuales())
+    assert ciclos.es_codigo_manual("VAC") and not ciclos.es_codigo_manual("M1")
+
+
 def test_patrones_completos_satisfacen_cobertura_y_reglas():
     ctx = contexto_prueba()
     for semanas, total_h, ropa_h in ((4, 168, 264), (5, 210, 330)):

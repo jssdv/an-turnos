@@ -73,10 +73,14 @@ def test_resumen_por_persona_y_conteo_de_combinaciones(tmp_path):
         textos = " ".join(str(c.value) for row in ws.iter_rows() for c in row if c.value)
         assert "RESUMEN POR PERSONA" in textos
         assert "CONTEO DE COMBINACIONES VÁLIDAS" in textos
+        assert "NOVEDADES, PAGOS DE BANCO Y SALDO A FAVOR" in textos
+        assert "EXCEDE SALDO" in textos
+        for codigo in ("VAC", "CAL", "AUS", "SUS", "PT-6", "PT-12"):
+            assert codigo in textos
         # Las 41 combinaciones se cuentan en la tabla final.
         assert any(str(ws.cell(r, 1).value) == "M1/T2" and str(ws.cell(r, 2).value).startswith("Turno largo")
                    for r in range(1, ws.max_row + 1))
-        assert any(str(ws.cell(r, 2).value).startswith("Debe ser ") and "13 personas" in str(ws.cell(r, 2).value)
+        assert any("Turnos+puesto en el esquema" in str(ws.cell(r, 2).value)
                    for r in range(1, ws.max_row + 1))
 
 

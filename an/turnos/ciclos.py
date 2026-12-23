@@ -44,6 +44,48 @@ _RE_LARGO = re.compile(r"^M([1-9])/T([1-9])$")
 
 
 @dataclass(frozen=True)
+class CodigoManual:
+    """Código que se escribe a mano en el esquema y no forma parte del patrón rotativo."""
+
+    codigo: str
+    nombre: str
+    grupo: str  # "novedad": descuenta jornada; "banco": pago de horas a favor del colaborador
+    horas: int  # horas de jornada que descuenta (novedad) o que paga el banco (banco)
+    descripcion: str
+
+
+# Los códigos manuales no cubren ningún puesto ni los asigna el solver. Se escriben
+# en la celda en lugar de un turno, por día completo (o en una celda libre).
+CODIGOS_MANUALES: dict[str, CodigoManual] = {
+    "VAC": CodigoManual("VAC", "Vacaciones", "novedad", 6,
+                        "Vacaciones: novedad de día completo; descuenta 6 h de la jornada esperada."),
+    "CAL": CodigoManual("CAL", "Calamidad", "novedad", 6,
+                        "Calamidad: novedad de día completo; descuenta 6 h de la jornada esperada."),
+    "AUS": CodigoManual("AUS", "Ausencia", "novedad", 6,
+                        "Ausencia: novedad de día completo; descuenta 6 h de la jornada esperada."),
+    "SUS": CodigoManual("SUS", "Suspensión", "novedad", 6,
+                        "Suspensión: novedad de día completo; descuenta 6 h de la jornada esperada."),
+    "PT-6": CodigoManual("PT-6", "Pago de turno de 6 h", "banco", 6,
+                         "Pago de banco: 6 h a favor del colaborador; no es trabajo ni cubre servicio."),
+    "PT-12": CodigoManual("PT-12", "Pago de turno de 12 h", "banco", 12,
+                          "Pago de banco: 12 h a favor del colaborador; no es trabajo ni cubre servicio."),
+}
+
+
+def codigos_manuales() -> list[str]:
+    """Códigos manuales fuera de patrón, en orden estable."""
+    return list(CODIGOS_MANUALES)
+
+
+def es_codigo_manual(etiqueta: str) -> bool:
+    return etiqueta.strip().upper() in CODIGOS_MANUALES
+
+
+def descripcion_codigo_manual(etiqueta: str) -> str:
+    return CODIGOS_MANUALES[etiqueta.strip().upper()].descripcion
+
+
+@dataclass(frozen=True)
 class Mitades:
     """Puesto (1-9; 0 = no trabaja) de cada mitad del día."""
 

@@ -151,7 +151,7 @@ class _Datos:
 
         # ---- Turnos ---------------------------------------------------------------------
         fila = fin_personal + 2
-        _texto(ws.cell(fila, 1), "Turnos del catálogo (el ciclo no usa PT-6)", negrita=True, color=AZUL)
+        _texto(ws.cell(fila, 1), "Turnos que cubren servicio (mitades M/T y noches NC)", negrita=True, color=AZUL)
         fila += 1
         for j, t in enumerate(["Código", "Nombre", "Inicio", "Fin", "Horas (h)", "Nota"], start=1):
             _texto(ws.cell(fila, j), t, negrita=True, tam=9, fill=AZUL_CLARO, borde=True)
@@ -160,7 +160,6 @@ class _Datos:
             ("T", "Tarde", "12:00", "18:00", 6, "Solo tarde"),
             ("C", "Corrido", "06:00", "18:00", 12, "Se escribe M<p>/T<p>"),
             ("NC", "Noche corrida", "18:00", "06:00", 12, "Cubre 18-06"),
-            ("PT-6", "PT-6", "07:00", "13:00", 6, "No se usa en estos ciclos"),
         ]
         for t in turnos_doc:
             fila += 1
@@ -195,15 +194,46 @@ class _Datos:
             _texto(ws.cell(fila, 5), m.horas, centro=True, borde=True)
             _texto(ws.cell(fila, 6), ciclos.descripcion_etiqueta(etiqueta), borde=True)
         fin_etiquetas = fila
-        self.definir("_AnEtiquetas", f"Datos!$A${inicio_etiquetas}:$A${fin_etiquetas}")
         self.definir("_AnEtiquetasTabla", f"Datos!$A${inicio_etiquetas}:$F${fin_etiquetas}")
         self._etiquetas_validas = list(ciclos.etiquetas_validas())
+
+        # ---- Códigos manuales fuera de patrón -------------------------------------------
+        fila += 2
+        _texto(ws.cell(fila, 1), "Códigos manuales fuera de patrón (no cubren servicio)", negrita=True, color=AZUL)
+        fila += 1
+        for j, t in enumerate(["Código", "Nombre", "Grupo", "Horas que cuenta", "Descripción"], start=1):
+            _texto(ws.cell(fila, j), t, negrita=True, tam=9, fill=AZUL_CLARO, borde=True)
+        inicio_manual = fila + 1
+        for cod, cm in ciclos.CODIGOS_MANUALES.items():
+            fila += 1
+            _texto(ws.cell(fila, 1), cod, negrita=True, centro=True, borde=True)
+            _texto(ws.cell(fila, 2), cm.nombre, borde=True)
+            _texto(ws.cell(fila, 3), "Novedad" if cm.grupo == "novedad" else "Pago banco", centro=True, borde=True)
+            _texto(ws.cell(fila, 4), cm.horas, centro=True, borde=True)
+            _texto(ws.cell(fila, 5), cm.descripcion, borde=True, tam=9)
+        self.definir("_AnCodigosManuales", f"Datos!$A${inicio_manual}:$A${fila}")
+        self.definir("_AnCodigosManualesTabla", f"Datos!$A${inicio_manual}:$E${fila}")
+        self._etiquetas_manuales = list(ciclos.CODIGOS_MANUALES)
+        self._todas_etiquetas = self._etiquetas_validas + self._etiquetas_manuales
+
+        # Lista combinada para la validación de las celdas del esquema
+        fila += 2
+        _texto(ws.cell(fila, 1), "Lista combinada para validación (turnos + códigos manuales)", negrita=True, color=AZUL)
+        fila += 1
+        for j, t in enumerate(["Etiqueta", "Descripción"], start=1):
+            _texto(ws.cell(fila, j), t, negrita=True, tam=9, fill=AZUL_CLARO, borde=True)
+        inicio_todas = fila + 1
+        for e in self._todas_etiquetas:
+            fila += 1
+            _texto(ws.cell(fila, 1), e, centro=True, borde=True)
+            _texto(ws.cell(fila, 2), self._descripcion(e), borde=True, tam=9)
+        self.definir("_AnEtiquetas", f"Datos!$A${inicio_todas}:$A${fila}")
 
         # Listas restringidas por persona (p. ej. la persona sin noches y con puestos 3 y 5)
         self.validacion_por_persona = {}
         for cid, p in self.restricciones.get("_personas", {}).items():
             permitidos = self._filtrar_etiquetas(p.get("turnos"), p.get("puestos"))
-            if len(permitidos) == len(self._etiquetas_validas):
+            if len(permitidos) == len(self._todas_etiquetas):
                 self.validacion_por_persona[cid] = "_AnEtiquetas"
                 continue
             clave = (p.get("turnos"), p.get("puestos"))
@@ -218,7 +248,7 @@ class _Datos:
                 for e in permitidos:
                     fila += 1
                     _texto(ws.cell(fila, 1), e, centro=True, borde=True)
-                    _texto(ws.cell(fila, 2), ciclos.descripcion_etiqueta(e), borde=True)
+                    _texto(ws.cell(fila, 2), self._descripcion(e), borde=True, tam=9)
                 self.definir(nombre, f"Datos!$A${ini}:$A${fila}")
                 self.perfil_rango[clave] = nombre
             self.validacion_por_persona[cid] = self.perfil_rango[clave]
@@ -250,8 +280,9 @@ class _Datos:
             "Patrones sintetizados con CP-SAT sobre el backup de Esterilización del 27/11/2026 (13 colaboradores, 42 h/semana).",
             "Ropa (puesto 5) es deseable: no se cuenta como necesidad obligatoria ni genera horas extra.",
             "El ciclo se diseñó para el peor caso lunes-sábado; los festivos se detectan por fecha y bajan la necesidad a DF.",
-            "No se usa PT-6 en los patrones para que cada asignación quede en mitades M/T completas con su puesto.",
-            "La plantilla supone personal completo. Vacaciones o incapacidades se reflejan editando la celda; los contadores muestran el faltante.",
+            "Los códigos manuales VAC, CAL, AUS, SUS, PT-6 y PT-12 no están en el patrón ni cubren servicio; se escriben a mano en la celda.",
+            "PT-6 y PT-12 son pagos de banco (6 y 12 h a favor del colaborador), no el turno PT-6 del catálogo antiguo.",
+            "La plantilla supone personal completo. Una novedad se marca en la celda con su código; si deja un puesto sin cubrir, el contador lo muestra como FALTA.",
         ]
         for n in notas:
             fila += 1
@@ -261,7 +292,7 @@ class _Datos:
     def _filtrar_etiquetas(self, turnos, puestos):
         """Etiquetas que respetan los turnos permitidos (códigos de catálogo) y los puestos (números)."""
         if turnos is None and puestos is None:
-            return list(self._etiquetas_validas)
+            return list(self._todas_etiquetas)
         permitidos_t = None if turnos is None else set(turnos)
         permitidos_p = None if puestos is None else set(puestos)
         out = []
@@ -275,7 +306,14 @@ class _Datos:
                 if permitidos_p is not None and not nums <= permitidos_p:
                     continue
             out.append(e)
+        out.extend(self._etiquetas_manuales)  # las novedades/pagos no dependen del turno ni del puesto
         return out
+
+    @staticmethod
+    def _descripcion(etiqueta: str) -> str:
+        if ciclos.es_codigo_manual(etiqueta):
+            return ciclos.descripcion_codigo_manual(etiqueta)
+        return ciclos.descripcion_etiqueta(etiqueta)
 
 
 def _hoja_ciclo(wb, semanas: int, patron: dict[int, list[str]], nombres: dict[int, str],
@@ -309,7 +347,8 @@ def _hoja_ciclo(wb, semanas: int, patron: dict[int, list[str]], nombres: dict[in
     ws.merge_cells(start_row=F_INSTRUCCIONES, start_column=1, end_row=F_INSTRUCCIONES, end_column=ultima)
     c = ws.cell(F_INSTRUCCIONES, 1,
                 "Cambia solo la fecha inicial (celda amarilla C3): debe ser un lunes. El patrón de turnos y puestos no cambia; "
-                "sí cambian las fechas, los festivos y los contadores de abajo. Cada celda lleva turno + puesto (p. ej. M1/T2).")
+                "sí cambian las fechas, los festivos y los contadores de abajo. Cada celda lleva turno + puesto (p. ej. M1/T2). "
+                "También se pueden escribir códigos manuales: VAC, CAL, AUS, SUS, PT-6, PT-12.")
     c.font = Font(name=FUENTE, size=9, italic=True, color="444444")
     c.alignment = Alignment(vertical="center", wrap_text=True)
     ws.row_dimensions[F_INSTRUCCIONES].height = 24
@@ -361,10 +400,11 @@ def _hoja_ciclo(wb, semanas: int, patron: dict[int, list[str]], nombres: dict[in
     ws.merge_cells(start_row=F_NOTACION, start_column=1, end_row=F_NOTACION, end_column=ultima)
     c = ws.cell(F_NOTACION, 1,
                 "NOTACIÓN  ·  M1 = mañana (06-12) en puesto 1  ·  T2 = tarde (12-18) en puesto 2  ·  "
-                "M1/T2 = turno largo (06-18): mañana en puesto 1 y tarde en puesto 2  ·  NC1 = noche (18-06) en puesto 1  ·  L = libre")
+                "M1/T2 = turno largo (06-18): mañana en puesto 1 y tarde en puesto 2  ·  NC1 = noche (18-06) en puesto 1  ·  L = libre  ·  "
+                "Manuales: VAC, CAL, AUS, SUS = novedad (−6 h/día); PT-6, PT-12 = pago de banco (6/12 h, resta saldo)")
     c.font = Font(name=FUENTE, size=9, italic=True, color="444444")
     c.alignment = Alignment(vertical="center", wrap_text=True)
-    ws.row_dimensions[F_NOTACION].height = 24
+    ws.row_dimensions[F_NOTACION].height = 32
 
     # Estado general (se llena cuando existe la tabla de control)
     _texto(ws.cell(F_ESTADO, 1), "Estado del ciclo", negrita=True, tam=10)
@@ -516,9 +556,10 @@ def _hoja_ciclo(wb, semanas: int, patron: dict[int, list[str]], nombres: dict[in
 
     # ---- Tabla 2: contadores de turnos por día ---------------------------------------
     fila = r_tot + 2
-    _titulo_seccion(ws, fila, "2 · CONTADORES DE TURNOS POR DÍA (cuenta de etiquetas en el esquema)", ultima)
+    _titulo_seccion(ws, fila, "2 · CONTADORES DE TURNOS Y CÓDIGOS MANUALES POR DÍA (cuenta de etiquetas en el esquema)", ultima)
     fila += 1
-    _cabecera_tabla(ws, fila, ["Fecha", "M (solo mañana)", "T (solo tarde)", "Largos M/T", "NC (noche)", "Libres", "Total con turno"], ultima)
+    _cabecera_tabla(ws, fila, ["Fecha", "M (solo mañana)", "T (solo tarde)", "Largos M/T", "NC (noche)", "Libres",
+                                     "Total con turno", "Novedades (días)", "Pago banco (días)"], ultima)
     f_turnos0 = fila + 1
     for i in range(n):
         r = f_turnos0 + i
@@ -531,7 +572,9 @@ def _hoja_ciclo(wb, semanas: int, patron: dict[int, list[str]], nombres: dict[in
         ws.cell(r, 5, f'=COUNTIF({rng},"NC*")')
         ws.cell(r, 6, f'=COUNTIF({rng},"L")')
         ws.cell(r, 7, f"=B{r}+C{r}+D{r}+E{r}")
-        for j in range(1, 8):
+        ws.cell(r, 8, f'=COUNTIF({rng},"VAC")+COUNTIF({rng},"CAL")+COUNTIF({rng},"AUS")+COUNTIF({rng},"SUS")')
+        ws.cell(r, 9, f'=COUNTIF({rng},"PT-6")+COUNTIF({rng},"PT-12")')
+        for j in range(1, 10):
             c = ws.cell(r, j)
             c.border = BORDE
             c.font = Font(name=FUENTE, size=9)
@@ -539,7 +582,7 @@ def _hoja_ciclo(wb, semanas: int, patron: dict[int, list[str]], nombres: dict[in
     f_turnos1 = f_turnos0 + n - 1
     r_tot2 = f_turnos1 + 1
     _texto(ws.cell(r_tot2, 1), "TOTAL", negrita=True, borde=True, fill=GRIS_CLARO)
-    for j in range(2, 8):
+    for j in range(2, 10):
         c = ws.cell(r_tot2, j, f"=SUM({get_column_letter(j)}{f_turnos0}:{get_column_letter(j)}{f_turnos1})")
         c.border = BORDE
         c.fill = _fill(GRIS_CLARO)
@@ -585,10 +628,11 @@ def _hoja_ciclo(wb, semanas: int, patron: dict[int, list[str]], nombres: dict[in
 
     # ---- Tabla 4: resumen por persona --------------------------------------------------
     fila = r_tot3 + 2
-    _titulo_seccion(ws, fila, "4 · RESUMEN POR PERSONA (el patrón está calculado para 42 h por semana)", ultima)
+    _titulo_seccion(ws, fila, "4 · RESUMEN POR PERSONA (el patrón está calculado para 42 h por semana; cada novedad descuenta 6 h)", ultima)
     fila += 1
     cab = ["N°", "Colaborador"] + [f"Semana {w + 1} (h)" for w in range(semanas)] + \
-          ["Total h", "Máx. semana", "Noches", "Dom/fest. trabajados", "Libres", "Días con puesto 5", "Alerta"]
+          ["Total h", "Máx. semana", "Noches", "Dom/fest. trabajados", "Libres", "Días con puesto 5", "Alerta",
+           "Horas esperadas", "Diferencia h (trab − esperado)"]
     _cabecera_tabla(ws, fila, cab, ultima)
     f_res0 = fila + 1
     col_total = 3 + semanas
@@ -598,6 +642,8 @@ def _hoja_ciclo(wb, semanas: int, patron: dict[int, list[str]], nombres: dict[in
     col_libres = col_df + 1
     col_ropa = col_libres + 1
     col_alerta = col_ropa + 1
+    col_esperadas = col_alerta + 1
+    col_dif = col_esperadas + 1
     for k, cid in enumerate(ids):
         r = f_res0 + k
         fr = f_pers0 + k
@@ -613,11 +659,20 @@ def _hoja_ciclo(wb, semanas: int, patron: dict[int, list[str]], nombres: dict[in
         ws.cell(r, col_total, f"=SUM(C{r}:{get_column_letter(2 + semanas)}{r})").number_format = "0.0"
         ws.cell(r, col_max, f"=MAX(C{r}:{get_column_letter(2 + semanas)}{r})").number_format = "0.0"
         ws.cell(r, col_noches, f'=COUNTIF($C${fr}:${letra_final}${fr},"NC*")')
-        ws.cell(r, col_df, f'=SUMPRODUCT(($C${F_TIPO}:${letra_final}${F_TIPO}="DF")*($C${fr}:${letra_final}${fr}<>"L"))')
+        ws.cell(r, col_df,
+                f'=SUMPRODUCT(($C${F_TIPO}:${letra_final}${F_TIPO}="DF")*(((LEFT($C${fr}:${letra_final}${fr},1)="M")'
+                f'+(LEFT($C${fr}:${letra_final}${fr},1)="T")+(LEFT($C${fr}:${letra_final}${fr},2)="NC")'
+                f'+(ISNUMBER(SEARCH("/",$C${fr}:${letra_final}${fr}))))>0))')
         ws.cell(r, col_libres, f'=COUNTIF($C${fr}:${letra_final}${fr},"L")')
         ws.cell(r, col_ropa, f'=COUNTIF($C${fr}:${letra_final}${fr},"*5*")')
         ws.cell(r, col_alerta, f'=IF({get_column_letter(col_max)}{r}>42,"EXCEDE 42 h","OK")')
-        for j in range(1, col_alerta + 1):
+        ws.cell(r, col_esperadas,
+                f'=42*{semanas}-6*(COUNTIF($C${fr}:${letra_final}${fr},"VAC")+COUNTIF($C${fr}:${letra_final}${fr},"CAL")'
+                f'+COUNTIF($C${fr}:${letra_final}${fr},"AUS")+COUNTIF($C${fr}:${letra_final}${fr},"SUS"))')
+        ws.cell(r, col_dif, f"={get_column_letter(col_total)}{r}-{get_column_letter(col_esperadas)}{r}")
+        for j in (col_esperadas, col_dif):
+            ws.cell(r, j).number_format = "0.0"
+        for j in range(1, col_dif + 1):
             c = ws.cell(r, j)
             c.border = BORDE
             if j > 2:
@@ -632,9 +687,67 @@ def _hoja_ciclo(wb, semanas: int, patron: dict[int, list[str]], nombres: dict[in
                                    FormulaRule(formula=[f'{get_column_letter(col_alerta)}{f_res0}="OK"'],
                                                fill=_fill(VERDE), stopIfTrue=True))
 
-    # ---- Tabla 5: conteo de todas las combinaciones válidas turno+puesto ---------------
+    # ---- Tabla 5: novedades, pagos de banco y saldo a favor ---------------------------
     fila = f_res1 + 2
-    _titulo_seccion(ws, fila, "5 · CONTEO DE COMBINACIONES VÁLIDAS (turno + puesto) EN EL ESQUEMA", ultima)
+    _titulo_seccion(ws, fila, "5 · NOVEDADES, PAGOS DE BANCO Y SALDO A FAVOR POR PERSONA", ultima)
+    fila += 1
+    _cabecera_tabla(ws, fila, ["N°", "Colaborador", "VAC", "CAL", "AUS", "SUS", "Días novedad",
+                                     "Horas de novedad", "PT-6", "PT-12", "Horas pagadas por banco",
+                                     "Saldo a favor inicial (h) *", "Saldo a favor final (h)", "Alerta saldo"], ultima)
+    f_nov0 = fila + 1
+    for k, cid in enumerate(ids):
+        r = f_nov0 + k
+        fr = f_pers0 + k
+        rng = f"$C${fr}:${letra_final}${fr}"
+        _texto(ws.cell(r, 1), k + 1, centro=True, borde=True, tam=9)
+        _texto(ws.cell(r, 2), nombres[cid], borde=True, tam=10)
+        for j, cod in enumerate(("VAC", "CAL", "AUS", "SUS", "PT-6", "PT-12")):
+            col = 3 + j if j < 4 else 9 + (j - 4)
+            ws.cell(r, col, f'=COUNTIF({rng},"{cod}")')
+        ws.cell(r, 7, f"=SUM(C{r}:F{r})")
+        ws.cell(r, 8, f"=6*G{r}")
+        ws.cell(r, 11, f"=6*I{r}+12*J{r}")
+        ws.cell(r, 12, 0.0)
+        ws.cell(r, 13, f"=L{r}-K{r}")
+        ws.cell(r, 14, f'=IF(M{r}<0,"EXCEDE SALDO","OK")')
+        for j in range(1, 15):
+            c = ws.cell(r, j)
+            c.border = BORDE
+            if j > 2:
+                c.font = Font(name=FUENTE, size=9, bold=(j in (14,)))
+                c.alignment = Alignment(horizontal="center")
+                if j != 14:
+                    c.number_format = "0.0"
+        ws.cell(r, 12).fill = _fill(AMARILLO)
+        ws.cell(r, 12).font = Font(name=FUENTE, size=9, bold=True)
+        ws.cell(r, 14).font = Font(name=FUENTE, size=9, bold=True)
+    f_nov1 = f_nov0 + n_personas - 1
+    r_tot_nov = f_nov1 + 1
+    _texto(ws.cell(r_tot_nov, 1), "TOTAL", negrita=True, borde=True, fill=GRIS_CLARO)
+    for j in range(3, 14):
+        c = ws.cell(r_tot_nov, j, f"=SUM({get_column_letter(j)}{f_nov0}:{get_column_letter(j)}{f_nov1})")
+        c.border = BORDE
+        c.fill = _fill(GRIS_CLARO)
+        c.font = Font(name=FUENTE, size=9, bold=True)
+        c.alignment = Alignment(horizontal="center")
+        c.number_format = "0.0"
+    ws.cell(r_tot_nov, 14).border = BORDE
+    ws.cell(r_tot_nov, 14).fill = _fill(GRIS_CLARO)
+    f_nota_nov = r_tot_nov + 1
+    ws.merge_cells(start_row=f_nota_nov, start_column=1, end_row=f_nota_nov, end_column=ultima)
+    c = ws.cell(f_nota_nov, 1,
+                "Saldo a favor positivo = horas que la clínica le debe al colaborador. Escribe el saldo inicial en la columna amarilla; "
+                "cada PT-6 o PT-12 lo reduce. Las novedades (VAC/CAL/AUS/SUS) descuentan 6 h de la jornada esperada; los PT no son horas trabajadas.")
+    c.font = Font(name=FUENTE, size=9, italic=True, color="7F6000")
+    c.alignment = Alignment(vertical="center", wrap_text=True)
+    ws.conditional_formatting.add(f"N{f_nov0}:N{f_nov1}",
+                                   FormulaRule(formula=[f'LEFT(N{f_nov0},6)="EXCEDE"'], fill=_fill(ROJO_FONDO), stopIfTrue=True))
+    ws.conditional_formatting.add(f"N{f_nov0}:N{f_nov1}",
+                                   FormulaRule(formula=[f'N{f_nov0}="OK"'], fill=_fill(VERDE), stopIfTrue=True))
+
+    # ---- Tabla 6: conteo de todas las combinaciones válidas turno+puesto ---------------
+    fila = f_nota_nov + 2
+    _titulo_seccion(ws, fila, "6 · CONTEO DE COMBINACIONES VÁLIDAS (turno + puesto) EN EL ESQUEMA", ultima)
     fila += 1
     _cabecera_tabla(ws, fila, ["Etiqueta", "Significado", "Veces en el ciclo", "Horas por vez"], ultima)
     f_comb0 = fila + 1
@@ -656,7 +769,9 @@ def _hoja_ciclo(wb, semanas: int, patron: dict[int, list[str]], nombres: dict[in
     ws.cell(r_tot5, 3, f"=SUM(C{f_comb0}:C{f_comb1})").font = Font(name=FUENTE, size=9, bold=True)
     ws.cell(r_tot5, 3).alignment = Alignment(horizontal="center")
     ws.cell(r_tot5, 3).border = BORDE
-    ws.cell(r_tot5, 2, f"Debe ser {n_personas * n} = {n_personas} personas × {n} días: control de integridad").font = Font(name=FUENTE, size=9, italic=True)
+    ws.cell(r_tot5, 2,
+            f"Turnos+puesto en el esquema: {n_personas * n} celdas si no hay códigos manuales; "
+            f"cada VAC/CAL/AUS/SUS/PT-6/PT-12 reemplaza una y se cuenta en la tabla 5.").font = Font(name=FUENTE, size=9, italic=True)
     ws.cell(r_tot5, 2).alignment = Alignment(horizontal="left")
 
     # ---- Notas de uso -----------------------------------------------------------------
@@ -665,11 +780,14 @@ def _hoja_ciclo(wb, semanas: int, patron: dict[int, list[str]], nombres: dict[in
     notas = [
         "1. Cambia la fecha inicial en C3 (fondo amarillo). Solo se aceptan lunes entre 2025 y 2035. El resto de fechas se recalcula.",
         "2. El patrón rotativo es fijo: si cambias la fecha, se desplaza el calendario y se recalculan los festivos; no cambia la asignación.",
-        "3. Cada celda del esquema indica turno + puesto: M1/T2 = mañana en puesto 1 y tarde en puesto 2; NC1 = noche completa en puesto 1; L = libre.",
+        "3. Cada celda indica turno + puesto: M1/T2 = mañana en puesto 1 y tarde en puesto 2; NC1 = noche completa en puesto 1; L = libre.",
         "4. La tabla 1 controla la cobertura obligatoria por puesto y franja (0 h faltantes = OK). Ropa (puesto 5) es deseable y no se cuenta como falta.",
-        "5. Si editas una celda (o pones L por una ausencia) los contadores se actualizan solos. Una fecha o un turno que rompa la cobertura se marca en rojo.",
-        "6. El ciclo no planifica horas extra: los 13 colaboradores suman 42 h cada semana. El patrón base se generó suponiendo personal completo; "
-        "vacaciones e incapacidades se manejan manualmente y, si dejan un hueco, aparece como FALTA.",
+        "5. Códigos manuales fuera de patrón: VAC (vacaciones), CAL (calamidad), AUS (ausencia), SUS (suspensión), PT-6 y PT-12 (pago de banco). "
+        "Se escriben en la celda, no cubren servicio y se cuentan en la tabla 5. No los asigna el patrón.",
+        "6. VAC/CAL/AUS/SUS descuentan 6 h de la jornada esperada (tabla 4). PT-6 y PT-12 suman 6/12 h pagadas por banco y restan del saldo a favor; "
+        "el saldo inicial se escribe en la columna amarilla de la tabla 5.",
+        "7. El ciclo no planifica horas extra: 13 colaboradores suman 42 h cada semana si están completos. Si una novedad deja un puesto sin cubrir, "
+        "la cobertura lo marca como FALTA; coloca el turno que lo reemplace o ajusta manualmente.",
     ]
     for txt in notas:
         fila += 1
