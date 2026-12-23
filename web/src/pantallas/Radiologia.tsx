@@ -99,7 +99,7 @@ export function Radiologia() {
       {semana.datos?.resumen.aviso && seccion !== "resumen" && <Alert color="warning">{semana.datos.resumen.aviso}</Alert>}
       {id && actual && semana.datos && (
         seccion === "previa" ? <Previa area={area.id} archivo={id} lunes={actual} /> :
-        seccion === "alertas" ? <Alertas datos={semana.datos.alertas} /> :
+        seccion === "alertas" ? <Alertas datos={semana.datos.alertas} control={semana.datos.control} /> :
         seccion === "equidad" ? <Equidad area={area.id} archivos={archivos.datos ?? []} actual={id} datos={semana.datos.equidad} /> :
         seccion === "agendas" ? <Agendas area={area.id} archivo={id} lunes={actual} agendas={semana.datos.agendas} /> :
         seccion === "cambios" ? <Cambios datos={semana.datos.cambios} /> :

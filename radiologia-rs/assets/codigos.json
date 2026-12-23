@@ -1,0 +1,1636 @@
+{
+ "legacy": {
+  "C1": {
+   "remoto": false,
+   "srv": "ECO1",
+   "tramos": [
+    [
+     7,
+     13
+    ],
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "C2": {
+   "remoto": false,
+   "srv": "ECO2",
+   "tramos": [
+    [
+     7,
+     13
+    ],
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "C3": {
+   "remoto": false,
+   "srv": "ECO3",
+   "tramos": [
+    [
+     7,
+     13
+    ],
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "C4": {
+   "remoto": false,
+   "srv": "ECO4",
+   "tramos": [
+    [
+     7,
+     13
+    ],
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "C5": {
+   "remoto": false,
+   "srv": "ECO5",
+   "tramos": [
+    [
+     7,
+     13
+    ],
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "C6": {
+   "remoto": false,
+   "srv": "ECO6",
+   "tramos": [
+    [
+     7,
+     13
+    ],
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "CA": {
+   "remoto": false,
+   "srv": "ABD",
+   "tramos": [
+    [
+     7,
+     13
+    ],
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "CJ#": {
+   "remoto": false,
+   "srv": "CJ1",
+   "tramos": [
+    [
+     7,
+     11
+    ],
+    [
+     13,
+     17
+    ]
+   ]
+  },
+  "CJ2": {
+   "remoto": false,
+   "srv": "CJ2",
+   "tramos": [
+    [
+     7,
+     11
+    ],
+    [
+     13,
+     17
+    ]
+   ]
+  },
+  "CM": {
+   "remoto": false,
+   "srv": "MAMA",
+   "tramos": [
+    [
+     7,
+     13
+    ],
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "CMSK": {
+   "remoto": false,
+   "srv": "MSK",
+   "tramos": [
+    [
+     7,
+     13
+    ],
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "CMSKR": {
+   "remoto": true,
+   "srv": "MSK",
+   "tramos": [
+    [
+     7,
+     13
+    ],
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "CN": {
+   "remoto": false,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     7,
+     13
+    ],
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "CNR": {
+   "remoto": true,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     7,
+     13
+    ],
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "CPM": {
+   "remoto": false,
+   "srv": "PM",
+   "tramos": [
+    [
+     7,
+     11
+    ],
+    [
+     13,
+     17
+    ]
+   ]
+  },
+  "CT": {
+   "remoto": false,
+   "srv": "TORAX",
+   "tramos": [
+    [
+     7,
+     13
+    ],
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "CTA1": {
+   "remoto": false,
+   "srv": "ECO1",
+   "tramos": [
+    [
+     7,
+     13
+    ],
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "CTA2": {
+   "remoto": false,
+   "srv": "ECO6",
+   "tramos": [
+    [
+     7,
+     13
+    ],
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "DENSITO": {
+   "remoto": false,
+   "srv": "DENSITO",
+   "tramos": [
+    [
+     7,
+     19
+    ]
+   ]
+  },
+  "M1": {
+   "remoto": false,
+   "srv": "ECO1",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "M2": {
+   "remoto": false,
+   "srv": "ECO2",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "M3": {
+   "remoto": false,
+   "srv": "ECO3",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "M4": {
+   "remoto": false,
+   "srv": "ECO4",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "M5": {
+   "remoto": false,
+   "srv": "ECO5",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "M6": {
+   "remoto": false,
+   "srv": "ECO6",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MA": {
+   "remoto": false,
+   "srv": "ABD",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MAR": {
+   "remoto": true,
+   "srv": "ABD",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MC": {
+   "remoto": false,
+   "srv": "CARDIO",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MCJ": {
+   "remoto": false,
+   "srv": "CJ1",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MCJ#": {
+   "remoto": false,
+   "srv": "CJ1",
+   "tramos": [
+    [
+     7,
+     11
+    ]
+   ]
+  },
+  "MCJ2": {
+   "remoto": false,
+   "srv": "CJ2",
+   "tramos": [
+    [
+     7,
+     11
+    ]
+   ]
+  },
+  "MD": {
+   "remoto": false,
+   "srv": "DENSITO",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MJ#": {
+   "remoto": false,
+   "srv": "CJ1",
+   "tramos": [
+    [
+     7,
+     11
+    ]
+   ]
+  },
+  "MM": {
+   "remoto": false,
+   "srv": "MAMA",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MMSK": {
+   "remoto": false,
+   "srv": "MSK",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MMSKR": {
+   "remoto": true,
+   "srv": "MSK",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MN": {
+   "remoto": false,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MNR": {
+   "remoto": true,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MPM": {
+   "remoto": false,
+   "srv": "PM",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MT": {
+   "remoto": false,
+   "srv": "TORAX",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MTA1": {
+   "remoto": false,
+   "srv": "ECO1",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MTA2": {
+   "remoto": false,
+   "srv": "ECO6",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MURG": {
+   "remoto": false,
+   "srv": "URG",
+   "tramos": [
+    [
+     6,
+     14
+    ]
+   ]
+  },
+  "NURG": {
+   "remoto": false,
+   "srv": "URG",
+   "tramos": [
+    [
+     22,
+     30
+    ]
+   ]
+  },
+  "T1": {
+   "remoto": false,
+   "srv": "ECO1",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "T2": {
+   "remoto": false,
+   "srv": "ECO2",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "T3": {
+   "remoto": false,
+   "srv": "ECO3",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "T4": {
+   "remoto": false,
+   "srv": "ECO4",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "T5": {
+   "remoto": false,
+   "srv": "ECO5",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "T6": {
+   "remoto": false,
+   "srv": "ECO6",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TA": {
+   "remoto": false,
+   "srv": "ABD",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TAR": {
+   "remoto": true,
+   "srv": "ABD",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TC": {
+   "remoto": false,
+   "srv": "CARDIO",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TCJ#": {
+   "remoto": false,
+   "srv": "CJ1",
+   "tramos": [
+    [
+     13,
+     17
+    ]
+   ]
+  },
+  "TCJ2": {
+   "remoto": false,
+   "srv": "CJ2",
+   "tramos": [
+    [
+     13,
+     17
+    ]
+   ]
+  },
+  "TD": {
+   "remoto": false,
+   "srv": "DENSITO",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TJ#": {
+   "remoto": false,
+   "srv": "CJ1",
+   "tramos": [
+    [
+     13,
+     17
+    ]
+   ]
+  },
+  "TK8": {
+   "remoto": false,
+   "srv": "MSK",
+   "tramos": [
+    [
+     13,
+     21
+    ]
+   ]
+  },
+  "TK8R": {
+   "remoto": true,
+   "srv": "MSK",
+   "tramos": [
+    [
+     13,
+     21
+    ]
+   ]
+  },
+  "TM": {
+   "remoto": false,
+   "srv": "MAMA",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TMSK": {
+   "remoto": false,
+   "srv": "MSK",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TMSKR": {
+   "remoto": true,
+   "srv": "MSK",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TN": {
+   "remoto": false,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TN8": {
+   "remoto": false,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     14,
+     22
+    ]
+   ]
+  },
+  "TN8R": {
+   "remoto": true,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     14,
+     22
+    ]
+   ]
+  },
+  "TNR": {
+   "remoto": true,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TPM": {
+   "remoto": false,
+   "srv": "PM",
+   "tramos": [
+    [
+     13,
+     17
+    ]
+   ]
+  },
+  "TT": {
+   "remoto": false,
+   "srv": "TORAX",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TTA1": {
+   "remoto": false,
+   "srv": "ECO1",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TTA2": {
+   "remoto": false,
+   "srv": "ECO6",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TURG": {
+   "remoto": false,
+   "srv": "URG",
+   "tramos": [
+    [
+     14,
+     22
+    ]
+   ]
+  }
+ },
+ "nuevo": {
+  "C1": {
+   "remoto": false,
+   "srv": "ECO1",
+   "tramos": [
+    [
+     7,
+     12
+    ],
+    [
+     14,
+     19
+    ]
+   ]
+  },
+  "C2": {
+   "remoto": false,
+   "srv": "ECO2",
+   "tramos": [
+    [
+     7,
+     12
+    ],
+    [
+     14,
+     19
+    ]
+   ]
+  },
+  "C3": {
+   "remoto": false,
+   "srv": "ECO3",
+   "tramos": [
+    [
+     7,
+     12
+    ],
+    [
+     14,
+     19
+    ]
+   ]
+  },
+  "C4": {
+   "remoto": false,
+   "srv": "ECO4",
+   "tramos": [
+    [
+     7,
+     12
+    ],
+    [
+     14,
+     19
+    ]
+   ]
+  },
+  "C5": {
+   "remoto": false,
+   "srv": "ECO5",
+   "tramos": [
+    [
+     7,
+     12
+    ],
+    [
+     14,
+     19
+    ]
+   ]
+  },
+  "C6": {
+   "remoto": false,
+   "srv": "ECO6",
+   "tramos": [
+    [
+     7,
+     12
+    ],
+    [
+     14,
+     19
+    ]
+   ]
+  },
+  "CA": {
+   "remoto": false,
+   "srv": "ABD",
+   "tramos": [
+    [
+     7,
+     19
+    ]
+   ]
+  },
+  "CJ#": {
+   "remoto": false,
+   "srv": "CJ1",
+   "tramos": [
+    [
+     7,
+     11
+    ],
+    [
+     13,
+     17
+    ]
+   ]
+  },
+  "CJ2": {
+   "remoto": false,
+   "srv": "CJ2",
+   "tramos": [
+    [
+     7,
+     11
+    ],
+    [
+     13,
+     17
+    ]
+   ]
+  },
+  "CM": {
+   "remoto": false,
+   "srv": "MAMA",
+   "tramos": [
+    [
+     7,
+     19
+    ]
+   ]
+  },
+  "CMSK": {
+   "remoto": false,
+   "srv": "MSK",
+   "tramos": [
+    [
+     7,
+     19
+    ]
+   ]
+  },
+  "CMSKR": {
+   "remoto": true,
+   "srv": "MSK",
+   "tramos": [
+    [
+     7,
+     19
+    ]
+   ]
+  },
+  "CN": {
+   "remoto": false,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     7,
+     19
+    ]
+   ]
+  },
+  "CNR": {
+   "remoto": true,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     7,
+     19
+    ]
+   ]
+  },
+  "CPM": {
+   "remoto": false,
+   "srv": "PM",
+   "tramos": [
+    [
+     7,
+     11
+    ],
+    [
+     13,
+     17
+    ]
+   ]
+  },
+  "CT": {
+   "remoto": false,
+   "srv": "TORAX",
+   "tramos": [
+    [
+     7,
+     19
+    ]
+   ]
+  },
+  "CTA1": {
+   "remoto": false,
+   "srv": "ECO1",
+   "tramos": [
+    [
+     7,
+     12
+    ],
+    [
+     14,
+     19
+    ]
+   ]
+  },
+  "CTA2": {
+   "remoto": false,
+   "srv": "ECO6",
+   "tramos": [
+    [
+     7,
+     12
+    ],
+    [
+     14,
+     19
+    ]
+   ]
+  },
+  "CURG": {
+   "remoto": false,
+   "srv": "URG",
+   "tramos": [
+    [
+     7,
+     12
+    ],
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "DENSITO": {
+   "remoto": false,
+   "srv": "DENSITO",
+   "tramos": [
+    [
+     7,
+     19
+    ]
+   ]
+  },
+  "M1": {
+   "remoto": false,
+   "srv": "ECO1",
+   "tramos": [
+    [
+     7,
+     12
+    ]
+   ]
+  },
+  "M2": {
+   "remoto": false,
+   "srv": "ECO2",
+   "tramos": [
+    [
+     7,
+     12
+    ]
+   ]
+  },
+  "M3": {
+   "remoto": false,
+   "srv": "ECO3",
+   "tramos": [
+    [
+     7,
+     12
+    ]
+   ]
+  },
+  "M4": {
+   "remoto": false,
+   "srv": "ECO4",
+   "tramos": [
+    [
+     7,
+     12
+    ]
+   ]
+  },
+  "M5": {
+   "remoto": false,
+   "srv": "ECO5",
+   "tramos": [
+    [
+     7,
+     12
+    ]
+   ]
+  },
+  "M6": {
+   "remoto": false,
+   "srv": "ECO6",
+   "tramos": [
+    [
+     7,
+     12
+    ]
+   ]
+  },
+  "MA": {
+   "remoto": false,
+   "srv": "ABD",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MA8": {
+   "remoto": false,
+   "srv": "ABD",
+   "tramos": [
+    [
+     7,
+     15
+    ]
+   ]
+  },
+  "MAR": {
+   "remoto": true,
+   "srv": "ABD",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MC": {
+   "remoto": false,
+   "srv": "CARDIO",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MCJ": {
+   "remoto": false,
+   "srv": "CJ1",
+   "tramos": [
+    [
+     7,
+     12
+    ]
+   ]
+  },
+  "MCJ#": {
+   "remoto": false,
+   "srv": "CJ1",
+   "tramos": [
+    [
+     7,
+     11
+    ]
+   ]
+  },
+  "MCJ2": {
+   "remoto": false,
+   "srv": "CJ2",
+   "tramos": [
+    [
+     7,
+     12
+    ]
+   ]
+  },
+  "MD": {
+   "remoto": false,
+   "srv": "DENSITO",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MJ#": {
+   "remoto": false,
+   "srv": "CJ1",
+   "tramos": [
+    [
+     7,
+     11
+    ]
+   ]
+  },
+  "MK8": {
+   "remoto": false,
+   "srv": "MSK",
+   "tramos": [
+    [
+     7,
+     15
+    ]
+   ]
+  },
+  "MK8R": {
+   "remoto": true,
+   "srv": "MSK",
+   "tramos": [
+    [
+     7,
+     15
+    ]
+   ]
+  },
+  "MM": {
+   "remoto": false,
+   "srv": "MAMA",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MMSK": {
+   "remoto": false,
+   "srv": "MSK",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MMSKR": {
+   "remoto": true,
+   "srv": "MSK",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MN": {
+   "remoto": false,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MN8": {
+   "remoto": false,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     7,
+     15
+    ]
+   ]
+  },
+  "MN8R": {
+   "remoto": true,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     7,
+     15
+    ]
+   ]
+  },
+  "MNR": {
+   "remoto": true,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MPM": {
+   "remoto": false,
+   "srv": "PM",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MT": {
+   "remoto": false,
+   "srv": "TORAX",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "MTA1": {
+   "remoto": false,
+   "srv": "ECO1",
+   "tramos": [
+    [
+     7,
+     12
+    ]
+   ]
+  },
+  "MTA2": {
+   "remoto": false,
+   "srv": "ECO6",
+   "tramos": [
+    [
+     7,
+     12
+    ]
+   ]
+  },
+  "MURG": {
+   "remoto": false,
+   "srv": "URG",
+   "tramos": [
+    [
+     7,
+     13
+    ]
+   ]
+  },
+  "NURG": {
+   "remoto": false,
+   "srv": "URG",
+   "tramos": [
+    [
+     19,
+     31
+    ]
+   ]
+  },
+  "T1": {
+   "remoto": false,
+   "srv": "ECO1",
+   "tramos": [
+    [
+     14,
+     19
+    ]
+   ]
+  },
+  "T2": {
+   "remoto": false,
+   "srv": "ECO2",
+   "tramos": [
+    [
+     14,
+     19
+    ]
+   ]
+  },
+  "T3": {
+   "remoto": false,
+   "srv": "ECO3",
+   "tramos": [
+    [
+     14,
+     19
+    ]
+   ]
+  },
+  "T4": {
+   "remoto": false,
+   "srv": "ECO4",
+   "tramos": [
+    [
+     14,
+     19
+    ]
+   ]
+  },
+  "T5": {
+   "remoto": false,
+   "srv": "ECO5",
+   "tramos": [
+    [
+     14,
+     19
+    ]
+   ]
+  },
+  "T6": {
+   "remoto": false,
+   "srv": "ECO6",
+   "tramos": [
+    [
+     14,
+     19
+    ]
+   ]
+  },
+  "TA": {
+   "remoto": false,
+   "srv": "ABD",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TA8": {
+   "remoto": false,
+   "srv": "ABD",
+   "tramos": [
+    [
+     13,
+     21
+    ]
+   ]
+  },
+  "TAR": {
+   "remoto": true,
+   "srv": "ABD",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TC": {
+   "remoto": false,
+   "srv": "CARDIO",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TCJ#": {
+   "remoto": false,
+   "srv": "CJ1",
+   "tramos": [
+    [
+     13,
+     17
+    ]
+   ]
+  },
+  "TCJ2": {
+   "remoto": false,
+   "srv": "CJ2",
+   "tramos": [
+    [
+     14,
+     17
+    ]
+   ]
+  },
+  "TD": {
+   "remoto": false,
+   "srv": "DENSITO",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TJ#": {
+   "remoto": false,
+   "srv": "CJ1",
+   "tramos": [
+    [
+     13,
+     17
+    ]
+   ]
+  },
+  "TK8": {
+   "remoto": false,
+   "srv": "MSK",
+   "tramos": [
+    [
+     13,
+     21
+    ]
+   ]
+  },
+  "TK8R": {
+   "remoto": true,
+   "srv": "MSK",
+   "tramos": [
+    [
+     13,
+     21
+    ]
+   ]
+  },
+  "TM": {
+   "remoto": false,
+   "srv": "MAMA",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TMSK": {
+   "remoto": false,
+   "srv": "MSK",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TMSKR": {
+   "remoto": true,
+   "srv": "MSK",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TN": {
+   "remoto": false,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TN7R": {
+   "remoto": true,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     13,
+     20
+    ]
+   ]
+  },
+  "TN8": {
+   "remoto": false,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     14,
+     22
+    ]
+   ]
+  },
+  "TN8R": {
+   "remoto": true,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     14,
+     22
+    ]
+   ]
+  },
+  "TNR": {
+   "remoto": true,
+   "srv": "NEURO",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TPM": {
+   "remoto": false,
+   "srv": "PM",
+   "tramos": [
+    [
+     14,
+     17
+    ]
+   ]
+  },
+  "TT": {
+   "remoto": false,
+   "srv": "TORAX",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "TTA1": {
+   "remoto": false,
+   "srv": "ECO1",
+   "tramos": [
+    [
+     14,
+     19
+    ]
+   ]
+  },
+  "TTA2": {
+   "remoto": false,
+   "srv": "ECO6",
+   "tramos": [
+    [
+     14,
+     19
+    ]
+   ]
+  },
+  "TURG": {
+   "remoto": false,
+   "srv": "URG",
+   "tramos": [
+    [
+     13,
+     19
+    ]
+   ]
+  },
+  "ZURG": {
+   "remoto": false,
+   "srv": "URG",
+   "tramos": [
+    [
+     19,
+     24
+    ]
+   ]
+  }
+ }
+}

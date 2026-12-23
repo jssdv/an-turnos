@@ -1,0 +1,50 @@
+[package]
+name = "radiologia"
+version = "0.1.0"
+edition = "2021"
+description = "An Radiología: planilla semanal a partir del cuadro mensual (standalone Windows)"
+
+[lib]
+name = "radiologia_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "radiologia-cli"
+path = "src/bin/radiologia_cli.rs"
+
+[[bin]]
+name = "AnRadiologia"
+path = "src/main.rs"
+
+[dependencies]
+axum = "0.8"
+calamine = { version = "0.40", features = ["chrono"] }
+chrono = { version = "0.4", features = ["serde"] }
+mime_guess = "2"
+percent-encoding = "2"
+rusqlite = { version = "0.44", features = ["bundled"] }
+rust-embed = "8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal"] }
+tracing = "0.1"
+tracing-appender = "0.2"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tray-icon = "0.29"
+umya-spreadsheet = "3.1.1"
+uuid = { version = "1", features = ["v4"] }
+zip = "2"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_Graphics_Gdi"] }
+
+[dev-dependencies]
+http-body-util = "0.1"
+tempfile = "3"
+tower = { version = "0.5", features = ["util"] }
+
+[profile.release]
+lto = "thin"
+strip = true
+opt-level = 3
+codegen-units = 1

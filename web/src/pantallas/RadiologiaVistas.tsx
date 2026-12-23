@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { usar } from "../api/catalogos";
-import { base, rutaSemana, type Alertas as TAlertas, type Archivo, type Equidad as TEquidad, type EquidadMeses, type Hoja, type Semana } from "../api/radiologia";
+import { base, rutaSemana, type Alertas as TAlertas, type Archivo, type Control as TControl, type Equidad as TEquidad, type EquidadMeses, type Hoja, type Semana } from "../api/radiologia";
 import { Button } from "@/components/base/buttons/button";
 import { Alert } from "@/components/application/alerts/alert";
 import { Seccion, Vacio } from "./comun";
@@ -89,7 +89,10 @@ export function Previa({ area, archivo, lunes }: { area: number; archivo: number
   );
 }
 
-export function Alertas({ datos }: { datos: TAlertas }) {
+export function Alertas({ datos, control }: { datos: TAlertas; control: TControl }) {
+  const ojoReglas = (["turg", "nurg", "ccc"] as const).flatMap((r) =>
+    control.reglas_libro[r].map((x) => [r, x.fecha, x.medico, "OJO"] as (string)[]));
+  const chequeo = control.chequeo?.filas.flatMap((f) => f.marcas.map((m) => [f.codigo, m.fecha, m.marca])) ?? [];
   return (
     <>
       <p className="text-xs text-tertiary">Revisa esto antes de publicar. Los problemas se corrigen en el cuadro mensual de Excel; al subirlo de nuevo, la página se actualiza.</p>
@@ -101,6 +104,30 @@ export function Alertas({ datos }: { datos: TAlertas }) {
       </Seccion>
       <Seccion titulo="FRANJAS SIN MÉDICO">
         <Cuadro columnas={["Fecha", "Servicio", "Franja", "Qué falta"]} filas={datos.pendientes.map((a) => [a.corta, a.servicio, a.franja, a.que])} vacio="Todas las franjas tienen médico." />
+      </Seccion>
+      <Seccion titulo="CATÁLOGO HORARIOS / NOM-HRS">
+        <p className="text-xs text-tertiary">El catálogo y los tramos se leen del propio libro. Aquí aparecen las diferencias, correcciones de hora y códigos que no se pudieron interpretar.</p>
+        <Cuadro columnas={["Código", "Tipo", "Mensaje"]} filas={control.catalogo.map((a) => [a.codigo || "—", a.tipo, a.mensaje])} vacio="Horarios y Nom-Hrs concuerdan con el cuadro." />
+      </Seccion>
+      <Seccion titulo="TOTALES Y CONTADORES DEL LIBRO">
+        <p className="text-xs text-tertiary">Comparación con las columnas calculadas del propio Excel (H semanales, TOTAL, PNTE, NC, Z, M, T, URG, FDS, D, Fes). Solo se muestran diferencias o celdas sin valor.</p>
+        <Cuadro columnas={["Médico", "Campo", "Libro", "Calculado / observación"]} filas={control.totales.map((a) => [
+          a.medico, a.campo, a.sin_valor ? "sin valor" : num(a.libro), a.sin_valor ? (a.mensaje ?? "") : num(a.calculado),
+        ])} vacio="Las columnas calculadas del libro coinciden con el cálculo de la app." />
+      </Seccion>
+      <Seccion titulo="REGLAS DE PRUEBA DEL LIBRO">
+        <p className="text-xs text-tertiary">Alertas «OJO» que traen las tablas prueba turg, prueba nurg y prueba CCC del final de Cambios. La app calcula las mismas reglas y muestra abajo si no coinciden.</p>
+        <Cuadro columnas={["Regla", "Fecha", "Médico", "Resultado"]} filas={ojoReglas} vacio="Las pruebas del libro no marcaron OJO." />
+        <p className="text-xs text-tertiary">Discrepancias entre el resultado del libro y el cálculo de la app: {control.discrepancias_reglas.length}.</p>
+        <Cuadro columnas={["Regla", "Fecha", "Médico", "Libro", "Calculado"]} filas={control.discrepancias_reglas.map((d) => [d.regla, d.fecha, d.medico, d.libro, d.calculado])} vacio="El libro y el cálculo interno coinciden." />
+      </Seccion>
+      <Seccion titulo="CHEQUEO PREVENTIVO (MARCAS DEL LIBRO)">
+        <p className="text-xs text-tertiary">Marcas manuales de la hoja Chequeo; se muestran tal cual, sin interpretarlas como reglas.</p>
+        <Cuadro columnas={["Código", "Fecha", "Marca"]} filas={chequeo} vacio={control.chequeo ? "La hoja Chequeo no trae marcas para esta semana." : "Este libro no trae hoja Chequeo."} />
+      </Seccion>
+      <Seccion titulo="RECUENTOS DE COBERTURA DEL LIBRO">
+        <p className="text-xs text-tertiary">Recuentos diarios de las tablas de chequeo inferiores. Se muestran solo como referencia: no generan alertas y sus columnas de horas usan constantes antiguas.</p>
+        <Cuadro columnas={["Fila", "Etiqueta", "Valores lun → dom"]} filas={control.chequeo_cobertura.map((c) => [c.fila, c.etiqueta, c.valores.map((v) => (v === null ? "" : v)).join(" · ")])} vacio="La hoja no trae recuentos de cobertura para esta semana." />
       </Seccion>
     </>
   );
@@ -138,6 +165,14 @@ export function Equidad({ area, archivos, actual, datos }: { area: number; archi
                 <th scope="col">Noches URG</th><th scope="col">Domingos</th><th scope="col">Festivos</th>
                 <th scope="col" title="Fines de semana completos libres en el mes">Finde libres</th>
                 <th scope="col" title="Días con disponibilidad en el mes">Disponibilidades</th>
+                <th scope="col" title="Saldo pendiente de meses anteriores">Pte. ant.</th>
+                <th scope="col" title="Saldo de horas del mes con el pendiente anterior">De horas</th>
+                <th scope="col" title="DIC">DIC</th>
+                <th scope="col" title="Saldo final de horas">Final</th>
+                <th scope="col" title="Turnos con sufijo ZURG (cenizo)">Z</th>
+                <th scope="col" title="Turnos MURG o CURG">M</th>
+                <th scope="col" title="Turnos TURG o CURG">T</th>
+                <th scope="col" title="Turnos que contienen URG">URG</th>
               </tr>
             </thead>
             <tbody>
@@ -148,6 +183,8 @@ export function Equidad({ area, archivos, actual, datos }: { area: number; archi
                   <td>{num(e.jornada)}</td><td>{num(e.mes)}</td><td>{num(e.meta)}</td>
                   <td className={e.pendiente ? (e.pendiente > 0 ? "bg-utility-yellow-100" : "bg-utility-blue-50") : undefined}>{num(e.pendiente)}</td>
                   <td>{num(e.noches)}</td><td>{num(e.domingos)}</td><td>{num(e.festivos)}</td><td>{num(e.findes_libres)}</td><td>{num(e.disponibilidades)}</td>
+                  <td>{num(e.pte_ant)}</td><td>{num(e.de_horas)}</td><td>{num(e.dic)}</td><td>{num(e.final)}</td>
+                  <td>{num(e.z)}</td><td>{num(e.m)}</td><td>{num(e.t)}</td><td>{num(e.urg)}</td>
                 </tr>
               ))}
             </tbody>
@@ -157,8 +194,8 @@ export function Equidad({ area, archivos, actual, datos }: { area: number; archi
         <Seccion>
           <p className="text-xs text-tertiary">Meses: {meses.datos.meses.join(", ")}{meses.datos.fallidos.length ? `  ·  No se pudieron leer: ${meses.datos.fallidos.join(", ")}` : ""}</p>
           <Cuadro
-            columnas={["Médico", "Meses", "Horas", "Meta", "Pendiente", "Noches URG", "Domingos", "Festivos", "Finde libres", "Disponibilidades"]}
-            filas={meses.datos.filas.map((f) => [f.medico, f.meses.length, num(f.mes), num(f.meta), num(f.pendiente), num(f.noches), num(f.domingos), num(f.festivos), num(f.findes_libres), num(f.disponibilidades)])}
+            columnas={["Médico", "Meses", "Horas", "Meta", "Pendiente", "Noches URG", "Domingos", "Festivos", "Finde libres", "Disponibilidades", "Pte. ant.", "De horas", "DIC", "Final", "Z", "M", "T", "URG"]}
+            filas={meses.datos.filas.map((f) => [f.medico, f.meses.length, num(f.mes), num(f.meta), num(f.pendiente), num(f.noches), num(f.domingos), num(f.festivos), num(f.findes_libres), num(f.disponibilidades), num(f.pte_ant), num(f.de_horas), num(f.dic), num(f.final), num(f.z), num(f.m), num(f.t), num(f.urg)])}
             vacio="Sin datos." clases={(i, j) => (j === 4 && meses.datos!.filas[i].pendiente ? (meses.datos!.filas[i].pendiente! > 0 ? "bg-utility-yellow-100" : "bg-utility-blue-50") : undefined)}
           />
         </Seccion>

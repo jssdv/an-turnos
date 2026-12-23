@@ -7,7 +7,8 @@ from openpyxl.styles import Font, PatternFill
 
 from an.nucleo.xlsx import poner_texto
 
-from .generar_semana import HOJAS_LECTURA, fechas_mensual, hora, nombre_semana
+from .generar_semana import (HOJAS_LECTURA, _leer_disponibilidades, es_nuevo, fechas_mensual,
+                              hora, nombre_semana)
 
 DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
 DIAS_LARGOS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
@@ -38,6 +39,14 @@ def fecha_corta(f):
 def filas_medicos(ws):
     """{nombre: fila principal} (filas sin 'Disp' en la columna D, hasta CONTINGENCIA)."""
     filas = {}
+    if es_nuevo(ws):
+        # Una fila por médico; la tabla termina en la primera fila vacía (después vienen chequeos).
+        for r in range(4, ws.max_row + 1):
+            n = ws.cell(r, 5).value
+            if not isinstance(n, str) or not n.strip():
+                break
+            filas.setdefault(n.strip(), r)
+        return filas
     for r in range(4, ws.max_row + 1):
         n = ws.cell(r, 5).value
         if isinstance(n, str) and n.startswith("CONTINGENCIA"):
@@ -59,6 +68,9 @@ def alertas(ws, lunes):
 
     Devuelve [(fecha, médico, mensaje)].
     """
+    if es_nuevo(ws):
+        from . import control
+        return control.alertas_nuevas(ws, lunes)
     fechas, horas = fechas_mensual(ws), horas_codigo(ws)
     out = []
     for nombre, r in filas_medicos(ws).items():
@@ -93,6 +105,8 @@ def revisar_cuadro(datos):
     tramos = {}
     for k, dia in enumerate(datos["dias"]):
         for srv, a, b, _, n in datos["turnos"][k + 1]:
+            if srv == "DENSITO":
+                continue  # la densitometría se lee en paralelo: no cuenta como cruce
             tramos.setdefault(n, []).append((k * 24 + a, k * 24 + b, srv, dia))
     for n, ts in tramos.items():
         ts.sort()
@@ -100,7 +114,14 @@ def revisar_cuadro(datos):
             if a2 < b1 and s1 != s2:
                 out.append((d2, n, f"Se cruzan {SERVICIOS.get(s1, s1)} ({hora(a1 % 24)} - {hora(b1 % 24)}) "
                                f"y {SERVICIOS.get(s2, s2)} ({hora(a2 % 24)} - {hora(b2 % 24)})"))
-    en_semana = set(tramos) | {n for d in datos["disp"] for n in d.values()} | {n for d in datos["densito"] for n in d}
+    en_semana = set(tramos) | {n for d in datos["densito"] for n in d}
+    for d in datos["disp"]:
+        for n in d.values():
+            if " / " not in n:
+                en_semana.add(n)
+    for d in datos.get("disp_rangos", []):
+        for ventanas in d.values():
+            en_semana.update(n for _, _, n in ventanas)
     for n in sorted(en_semana):
         if n.endswith(("…", "...")) or "," not in n:
             out.append((None, n, "Nombre incompleto en el cuadro (se publica tal cual)"))
@@ -113,14 +134,38 @@ def revisar_cuadro(datos):
 def equidad(ws, lunes=None):
     """Por médico: horas de la semana (si se da `lunes`) + totales del mes que ya calcula el cuadro."""
     fechas, horas = fechas_mensual(ws), horas_codigo(ws)
-    cab = {str(ws.cell(2, c).value).strip(): c for c in range(1, ws.max_column + 1) if ws.cell(2, c).value}
+    nuevo = es_nuevo(ws)
+    cab = {}
+    for c in range(1, ws.max_column + 1):
+        v = ws.cell(2, c).value
+        if v is not None and str(v).strip():
+            cab[str(v).strip()] = c
+    if nuevo:
+        # En el formato 2027 algunos rótulos bajaron a la fila 3.
+        for etiqueta in ("TOTAL", "REALIZAR", "PNTE", "PTE ANT.", "DE HORAS", "DIC", "FINAL"):
+            if etiqueta not in cab:
+                for c in range(1, ws.max_column + 1):
+                    if str(ws.cell(3, c).value or "").strip() == etiqueta:
+                        cab[etiqueta] = c
+                        break
     meses = {f.month for f in fechas}
     mes = max(meses, key=lambda m: sum(f.month == m for f in fechas))  # el mes del cuadro
     filas_disp = {}
-    for r in range(4, ws.max_row + 1):
-        n = ws.cell(r, 5).value
-        if isinstance(n, str) and str(ws.cell(r, 4).value or "").strip().lower() == "disp":
-            filas_disp.setdefault(n.strip(), []).append(r)
+    if not nuevo:
+        for r in range(4, ws.max_row + 1):
+            n = ws.cell(r, 5).value
+            if isinstance(n, str) and str(ws.cell(r, 4).value or "").strip().lower() == "disp":
+                filas_disp.setdefault(n.strip(), []).append(r)
+    else:
+        dias_disp = {}
+        por_fecha, _ = _leer_disponibilidades(ws.parent)
+        for d, mapa in por_fecha.items():
+            if d.month != mes:
+                continue
+            for srv, lista in mapa.items():
+                for nombre_disp, codigo in lista:
+                    if codigo in ("disp", "disp_s", "disp_f"):
+                        dias_disp.setdefault(nombre_disp.strip(), set()).add(d)
 
     def num(r, col):
         v = ws.cell(r, cab[col]).value if col in cab else None
@@ -130,12 +175,18 @@ def equidad(ws, lunes=None):
     for nombre, r in filas_medicos(ws).items():
         semana = lunes and sum(horas.get(str(ws.cell(r, fechas[lunes + timedelta(k)]).value or "").strip(), 0)
                                for k in range(7) if lunes + timedelta(k) in fechas)
-        disp = sum(1 for rr in filas_disp.get(nombre, []) for f, c in fechas.items()
-                   if f.month == mes and str(ws.cell(rr, c).value or "").strip().lower() == "disp")
+        if nuevo:
+            disp = len(dias_disp.get(nombre.strip(), ()))
+        else:
+            disp = sum(1 for rr in filas_disp.get(nombre, []) for f, c in fechas.items()
+                       if f.month == mes and str(ws.cell(rr, c).value or "").strip().lower() == "disp")
+        meta = num(r, "HORAS A") if "HORAS A" in cab else num(r, "REALIZAR")
         out.append(dict(medico=nombre, semana=semana, jornada=num(r, "JORNADA"), mes=num(r, "TOTAL"),
-                        meta=num(r, "HORAS A"), pendiente=num(r, "PNTE"), noches=num(r, "NC"),
+                        meta=meta, pendiente=num(r, "PNTE"), noches=num(r, "NC"),
                         findes_libres=num(r, "FDS"), domingos=num(r, "D"), festivos=num(r, "Fes"),
-                        disponibilidades=disp))
+                        disponibilidades=disp, pte_ant=num(r, "PTE ANT."),
+                        de_horas=num(r, "DE HORAS"), dic=num(r, "DIC"), final=num(r, "FINAL"),
+                        z=num(r, "Z"), m=num(r, "M"), t=num(r, "T"), urg=num(r, "URG")))
     return out
 
 
@@ -143,6 +194,7 @@ def equidad(ws, lunes=None):
 def agenda_por_medico(datos):
     """{médico: [(inicio datetime, fin datetime, descripción)]} de la semana generada."""
     eventos = {}
+    nuevo = bool(datos.get("nuevo"))
     for k, dia in enumerate(datos["dias"]):
         i = k + 1
         base = datetime.combine(dia, datetime.min.time())
@@ -153,12 +205,23 @@ def agenda_por_medico(datos):
             for a, b in unir(sorted(ts)):
                 desc = SERVICIOS.get(srv, srv) + (" (remoto)" if rem else "")
                 eventos.setdefault(n, []).append((base + timedelta(hours=a), base + timedelta(hours=b), desc))
-        for n in datos["densito"][i]:
-            eventos.setdefault(n, []).append((base + timedelta(hours=7), base + timedelta(hours=19),
-                                              SERVICIOS["DENSITO"]))
-        for srv, n in datos["disp"][i].items():
-            eventos.setdefault(n, []).append((base, None, f"Disponibilidad {SERVICIOS.get(srv, srv)}"))
-    return {n: sorted(ev, key=lambda e: (e[0], e[1] is not None)) for n, ev in sorted(eventos.items())}
+        if nuevo:
+            # Formato 2027: la disponibilidad tiene franja horaria propia y puede ser de varios médicos.
+            for srv, ventanas in datos.get("disp_rangos", [{}] * 8)[i].items():
+                for a, b, n in ventanas:
+                    if a == 0 and b == 24:
+                        ev = (base, None, f"Disponibilidad {SERVICIOS.get(srv, srv)}")
+                    else:
+                        ev = (base + timedelta(hours=a), base + timedelta(hours=b),
+                              f"Disponibilidad {SERVICIOS.get(srv, srv)}")
+                    eventos.setdefault(n, []).append(ev)
+        else:
+            for n in datos["densito"][i]:
+                eventos.setdefault(n, []).append((base + timedelta(hours=7), base + timedelta(hours=19),
+                                                  SERVICIOS["DENSITO"]))
+            for srv, n in datos["disp"][i].items():
+                eventos.setdefault(n, []).append((base, None, f"Disponibilidad {SERVICIOS.get(srv, srv)}"))
+    return {n: sorted(ev, key=lambda e: (e[0], e[1] is not None, e[2])) for n, ev in sorted(eventos.items())}
 
 
 def unir(tramos):
@@ -282,7 +345,8 @@ def comparar_libros(viejo, nuevo, lunes):
     return cambios
 
 
-METRICAS_MES = ["mes", "meta", "pendiente", "noches", "domingos", "festivos", "findes_libres", "disponibilidades"]
+METRICAS_MES = ["mes", "meta", "pendiente", "noches", "domingos", "festivos", "findes_libres",
+                "disponibilidades", "pte_ant", "de_horas", "dic", "final", "z", "m", "t", "urg"]
 
 
 def equidad_meses(hojas):
@@ -420,7 +484,7 @@ def semana_por_defecto(lunes, hoy):
     return next((l for l in lunes if l >= esta), lunes[-1])
 
 
-def resumen_semana(lunes, datos, resumen, alertas, revision, n_agendas, version_anterior, cambios):
+def resumen_semana(lunes, datos, resumen, alertas, revision, n_agendas, version_anterior, cambios, control=None):
     """Lo que muestra la pestaña Resumen: tarjetas, cobertura por servicio y día, y el aviso «Revisa antes de publicar»."""
     dom = lunes + timedelta(6)
     pend = resumen["pendientes"]
@@ -441,6 +505,12 @@ def resumen_semana(lunes, datos, resumen, alertas, revision, n_agendas, version_
         ("Médicos con turnos", n_agendas, "info", "Ver agendas"),
         ("Festivos", len(fest), "info", ", ".join(fecha_corta(f) for f in fest) or "Ninguno"),
     ]
+    n_control = 0
+    if control is not None:
+        n_control = (len(control.get("catalogo", [])) + len(control.get("totales", []))
+                     + len(control.get("discrepancias_reglas", [])))
+        tarjetas.append(("Control del libro", n_control, "warn" if n_control else "ok",
+                         "Sin diferencias" if not n_control else f"{n_control} hallazgo(s)"))
     cobertura = []
     for srv in COBERTURA:
         dias = []
@@ -454,6 +524,8 @@ def resumen_semana(lunes, datos, resumen, alertas, revision, n_agendas, version_
         partes.append(f"{len(cruces)} turno(s) que se cruzan en el cuadro")
     if resumen["desconocidos"]:
         partes.append("códigos no reconocidos (no se publican): " + ", ".join(resumen["desconocidos"]))
+    if control is not None and n_control:
+        partes.append(f"{n_control} hallazgo(s) de control en el libro")
     return dict(
         semana=f"Semana del {lunes.day} de {MESES_LARGOS[lunes.month - 1]} al {dom.day} de {MESES_LARGOS[dom.month - 1]}",
         tarjetas=[dict(titulo=t, valor=v, nivel=n, detalle=d) for t, v, n, d in tarjetas],

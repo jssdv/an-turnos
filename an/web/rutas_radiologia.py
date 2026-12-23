@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from starlette.concurrency import run_in_threadpool
 
 from an.radiologia import analisis
+from an.radiologia import control as rad_control
 from an.radiologia import generar_semana as gs
 
 from .deps import Contexto, contexto_area, contexto_area_lectura
@@ -150,10 +151,18 @@ def semana(area: int, id: int, lunes: str, ctx: Contexto = Depends(contexto_area
     _, resumen, datos, previa, cambios = _calcular(ctx, ws, lunes)
     alertas, revision = analisis.alertas(ws, lunes), analisis.revisar_cuadro(datos)
     agendas = analisis.agenda_por_medico(datos)
+    if datos.get("nuevo"):
+        control = rad_control.control_semana(ws, lunes, datos)
+        control_resumen = control
+    else:
+        control = dict(catalogo=[], totales=[], reglas_libro=dict(turg=[], nurg=[], ccc=[]),
+                       discrepancias_reglas=[], chequeo=None, chequeo_cobertura=[])
+        control_resumen = None
     corta = analisis.fecha_corta
     nombre = previa[0] if previa else None
     return dict(
-        resumen=dict(analisis.resumen_semana(lunes, datos, resumen, alertas, revision, len(agendas), nombre, cambios),
+        resumen=dict(analisis.resumen_semana(lunes, datos, resumen, alertas, revision, len(agendas), nombre, cambios,
+                                             control=control_resumen),
                      festivos=resumen["festivos"]),
         alertas=dict(
             revision=[dict(fecha=f, corta=corta(f) if f else "Toda la semana", medico=m, problema=t) for f, m, t in revision],
@@ -162,7 +171,8 @@ def semana(area: int, id: int, lunes: str, ctx: Contexto = Depends(contexto_area
                         for f, fr, s, t in resumen["pendientes"]]),
         equidad=analisis.equidad(ws, lunes),
         agendas={n: analisis.texto_agenda(n, ev, lunes) for n, ev in agendas.items()},
-        cambios=dict(version_anterior=nombre, lista=cambios or []))
+        cambios=dict(version_anterior=nombre, lista=cambios or []),
+        control=control)
 
 
 @router.get("/areas/{area}/archivos/{id}/semanas/{lunes}/previa")

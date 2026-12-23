@@ -14,13 +14,28 @@ export interface Alertas {
 export interface Equidad {
   medico: string; semana: number; jornada: number | null; mes: number | null; meta: number | null; pendiente: number | null;
   noches: number | null; domingos: number | null; festivos: number | null; findes_libres: number | null; disponibilidades: number;
+  pte_ant: number | null; de_horas: number | null; dic: number | null; final: number | null;
+  z: number | null; m: number | null; t: number | null; urg: number | null;
 }
-export interface Semana { resumen: Resumen; alertas: Alertas; equidad: Equidad[]; agendas: Record<string, string>; cambios: { version_anterior: string | null; lista: string[] } }
+export interface Control {
+  catalogo: { codigo: string; tipo: string; mensaje: string }[];
+  totales: { medico: string; campo: string; libro: number | null; calculado: number | null; sin_valor?: boolean; mensaje?: string }[];
+  reglas_libro: Record<"turg" | "nurg" | "ccc", { fecha: string; medico: string }[]>;
+  discrepancias_reglas: { fecha: string; medico: string; regla: string; libro: string; calculado: string }[];
+  chequeo: { filas: { codigo: string; marcas: { fecha: string; marca: string }[] }[] } | null;
+  chequeo_cobertura: { fila: number; etiqueta: string; valores: (number | null)[] }[];
+}
+export interface Semana { resumen: Resumen; alertas: Alertas; equidad: Equidad[]; agendas: Record<string, string>; cambios: { version_anterior: string | null; lista: string[] }; control: Control }
 export interface CeldaHoja { texto: string; fondo: string | null; negrita: boolean; color: string | null }
 export interface Hoja { hoja: string; titulo: string; filas: CeldaHoja[][]; fusiones: [number, number, number, number][] }
 export interface EquidadMeses {
   meses: string[]; fallidos: string[];
-  filas: { medico: string; meses: string[]; mes: number | null; meta: number | null; pendiente: number | null; noches: number | null; domingos: number | null; festivos: number | null; findes_libres: number | null; disponibilidades: number | null }[];
+  filas: {
+    medico: string; meses: string[]; mes: number | null; meta: number | null; pendiente: number | null; noches: number | null;
+    domingos: number | null; festivos: number | null; findes_libres: number | null; disponibilidades: number | null;
+    pte_ant: number | null; de_horas: number | null; dic: number | null; final: number | null;
+    z: number | null; m: number | null; t: number | null; urg: number | null;
+  }[];
 }
 
 export const base = (area: number) => `/api/areas/${area}`;
