@@ -1,0 +1,97 @@
+name: Radiología Rust (Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "radiologia-rs/**"
+      - "an/radiologia/**"
+      - "ejemplos/radiologia/**"
+      - "web/src/radiologia.tsx"
+      - "web/src/pantallas/Radiologia*.tsx"
+      - "web/src/api/radiologia.ts"
+      - "web/radiologia.html"
+      - "web/vite.radiologia.config.ts"
+      - "web/package.json"
+      - "web/package-lock.json"
+      - ".github/workflows/radiologia-rust.yml"
+  pull_request:
+    paths:
+      - "radiologia-rs/**"
+      - "an/radiologia/**"
+      - "web/src/radiologia.tsx"
+      - "web/src/pantallas/Radiologia*.tsx"
+      - "web/src/api/radiologia.ts"
+      - "web/radiologia.html"
+      - "web/vite.radiologia.config.ts"
+      - "web/package.json"
+      - "web/package-lock.json"
+      - ".github/workflows/radiologia-rust.yml"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: radiologia-rs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: radiologia-rs -> target
+      - name: Construir interfaz de Radiología
+        working-directory: web
+        run: npm ci; npm run build:radiologia
+      - name: Dependencias Python para paridad
+        run: python -m pip install openpyxl==3.1.5
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - run: cargo build --release
+      - name: Paridad Python ↔ Rust
+        working-directory: .
+        run: python radiologia-rs/scripts/paridad.py radiologia-rs/target/release/radiologia-cli.exe
+      - name: Prueba de humo del ejecutable
+        shell: pwsh
+        run: |
+          $datos = Join-Path $env:RUNNER_TEMP "radiologia-ci"
+          $env:AN_RADIOLOGIA_DATOS = $datos
+          $p = Start-Process "target\release\AnRadiologia.exe" -ArgumentList "--puerto","18877","--sin-navegador","--sin-bandeja","--token","ci-token" -PassThru
+          try {
+            $ok = $false
+            foreach ($i in 1..60) {
+              Start-Sleep -Milliseconds 500
+              try {
+                $r = Invoke-WebRequest "http://127.0.0.1:18877/api/salud" -UseBasicParsing
+                if ($r.StatusCode -eq 200) { $ok = $true; break }
+              } catch {}
+            }
+            if (-not $ok) { throw "El ejecutable no respondió en /api/salud" }
+            $r = Invoke-WebRequest "http://127.0.0.1:18877/radiologia/resumen" -UseBasicParsing
+            if ($r.Content -notmatch 'assets/') { throw "La interfaz embebida no se sirvió" }
+            if (-not (Test-Path (Join-Path $datos "radiologia.db"))) { throw "No se creó la base de datos" }
+          } finally {
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          }
+      - name: Empaquetar ejecutable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item "target\release\AnRadiologia.exe" dist\
+          Copy-Item "target\release\radiologia-cli.exe" dist\
+          Compress-Archive -Path "dist\*" -DestinationPath "AnRadiologia-windows.zip" -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AnRadiologia-windows
+          path: radiologia-rs/AnRadiologia-windows.zip
