@@ -129,6 +129,7 @@ docs/           reglas, arquitectura, plan y diseño
 | [Hoja de ruta](docs/HOJA_DE_RUTA.md) | Qué falta validar y hacia dónde crece |
 | [Visión](docs/VISION.md) | Servicios y procesos vinculados que vienen |
 | [Radiología](docs/RADIOLOGIA.md) | Área adicional de planillas semanales desde Excel |
+| [Ciclos de Esterilización](docs/CICLOS_ESTERILIZACION.md) | Plantilla Excel de ciclos rotativos de 4 y 5 semanas con contadores por puesto |
 | [README.md](README.md) | Comandos y convenciones para asistentes de código |
 
 ## Aviso

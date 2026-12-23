@@ -1,4 +1,5 @@
 .venv/
+salidas/
 dist/
 .build_cache/
 __pycache__/
